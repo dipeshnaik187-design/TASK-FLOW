@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Task &amp; Productivity Manager</title>
+    <meta
+      name="description"
+      content="A clean, responsive To-Do List web application for creating, editing, filtering, and tracking tasks with localStorage persistence."
+    />
+    <meta property="og:title" content="TaskFlow — Task & Productivity Manager" />
+    <meta
+      property="og:description"
+      content="A clean, responsive To-Do List web application for creating, editing, filtering, and tracking tasks with localStorage persistence."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular Metrics) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Navigation Bar (Three-Zone Contract: Brand · Links · Primary Action) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand" aria-label="TaskFlow Home">
+          <svg
+            class="brand-icon"
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="28" height="28" rx="7" fill="#0B1F3A" />
+            <path
+              d="M8.5 14.5L12 18L19.5 10.5"
+              stroke="#60A5FA"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-name">TaskFlow</span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Task views">
+          <a href="#dashboard" class="nav-link" data-nav-filter="all">All Tasks</a>
+          <a href="#task-list-section" class="nav-link" data-nav-filter="pending">Pending</a>
+          <a href="#task-list-section" class="nav-link" data-nav-filter="completed">Completed</a>
+          <a href="#create-task-section" class="nav-link">Create</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="focus-new-task-btn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M8 3.25V12.75M3.25 8H12.75"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>New Task</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Application Shell -->
+    <main id="top" class="app-shell">
+      <!-- Left Sidebar: Dashboard Summary & Progress -->
+      <aside id="dashboard" class="sidebar" aria-label="Task Dashboard">
+        <div class="sidebar-panel">
+          <div class="sidebar-header">
+            <h2 class="section-eyebrow">Dashboard</h2>
+            <p id="today-date-label" class="sidebar-date"></p>
+          </div>
+
+          <!-- Primary Metric Counters -->
+          <div class="stats-grid" role="region" aria-label="Task statistics">
+            <div class="stat-item">
+              <span class="stat-label">Total Tasks</span>
+              <span id="stat-total" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Pending</span>
+              <span id="stat-pending" class="stat-value stat-value-accent">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Completed</span>
+              <span id="stat-completed" class="stat-value stat-value-success">0</span>
+            </div>
+          </div>
+
+          <!-- Completion Progress Bar -->
+          <div class="progress-block">
+            <div class="progress-header">
+              <span class="progress-title">Completion Rate</span>
+              <span id="stat-progress-percent" class="progress-percent">0%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-label="Task completion progress"
+            >
+              <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <!-- Sidebar Filter Shortcuts -->
+          <div class="sidebar-views">
+            <h3 class="section-eyebrow">Quick Views</h3>
+            <ul class="view-list">
+              <li>
+                <button
+                  type="button"
+                  class="view-link is-active"
+                  data-filter="all"
+                >
+                  <span>All Tasks</span>
+                  <span id="sidebar-count-all" class="view-count">0</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="view-link"
+                  data-filter="pending"
+                >
+                  <span>Pending</span>
+                  <span id="sidebar-count-pending" class="view-count">0</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="view-link"
+                  data-filter="completed"
+                >
+                  <span>Completed</span>
+                  <span id="sidebar-count-completed" class="view-count">0</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <hr class="divider" />
+
+          <!-- Workspace Maintenance -->
+          <div class="sidebar-footer">
+            <button
+              type="button"
+              id="clear-completed-btn"
+              class="btn btn-ghost btn-full"
+              disabled
+            >
+              Clear Completed Tasks
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Primary Workspace Content -->
+      <section class="workspace">
+        <!-- Workspace Heading -->
+        <div class="workspace-header">
+          <div>
+            <h1 class="workspace-title">Task Workspace</h1>
+            <p class="workspace-subtitle">
+              Plan priorities, set optional due dates, and track progress in one focused list.
+            </p>
+          </div>
+        </div>
+
+        <!-- Mobile Compact Dashboard Strip (mirrors stats clearly on smaller screens) -->
+        <div class="mobile-stats" aria-hidden="true">
+          <div class="mobile-stat">
+            <span class="mobile-stat-label">Total</span>
+            <span id="mobile-stat-total" class="mobile-stat-value">0</span>
+          </div>
+          <div class="mobile-stat">
+            <span class="mobile-stat-label">Pending</span>
+            <span id="mobile-stat-pending" class="mobile-stat-value">0</span>
+          </div>
+          <div class="mobile-stat">
+            <span class="mobile-stat-label">Done</span>
+            <span id="mobile-stat-completed" class="mobile-stat-value">0</span>
+          </div>
+        </div>
+
+        <!-- CREATE: Task Creation Form -->
+        <section id="create-task-section" class="create-card" aria-label="Create a new task">
+          <form id="task-form" class="task-form" novalidate>
+            <div class="form-field form-field-grow">
+              <label for="task-title-input" class="field-label">Task Name</label>
+              <input
+                type="text"
+                id="task-title-input"
+                name="title"
+                class="input-control"
+                placeholder="e.g., Finalize Q4 budget review"
+                maxlength="160"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-field form-field-date">
+              <label for="task-date-input" class="field-label">Due Date (Optional)</label>
+              <input
+                type="date"
+                id="task-date-input"
+                name="dueDate"
+                class="input-control"
+              />
+            </div>
+
+            <div class="form-submit">
+              <button type="submit" id="add-task-btn" class="btn btn-accent">
+                Add Task
+              </button>
+            </div>
+          </form>
+          <p id="form-error" class="form-error" role="alert" aria-live="polite"></p>
+        </section>
+
+        <!-- FILTER & SEARCH BAR -->
+        <section id="task-list-section" class="list-container" aria-label="Task list">
+          <div class="toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter tasks by status">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="filter-tab is-active"
+                data-filter="all"
+              >
+                All <span id="tab-count-all" class="tab-count">0</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="filter-tab"
+                data-filter="pending"
+              >
+                Pending <span id="tab-count-pending" class="tab-count">0</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="filter-tab"
+                data-filter="completed"
+              >
+                Completed <span id="tab-count-completed" class="tab-count">0</span>
+              </button>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="search-wrap">
+                <svg
+                  class="search-icon"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="7.25" cy="7.25" r="4.75" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M11 11L14 14"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <label for="search-input" class="sr-only">Search tasks</label>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search tasks..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="sort-wrap">
+                <label for="sort-select" class="sr-only">Sort tasks</label>
+                <select id="sort-select" class="sort-select" aria-label="Sort tasks">
+                  <option value="newest">Newest First</option>
+                  <option value="due-asc">Due Date (Soonest)</option>
+                  <option value="name-asc">Name (A–Z)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- READ / UPDATE / DELETE / COMPLETION: Task List -->
+          <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+          <!-- Empty State (shown when list or filtered view has 0 tasks) -->
+          <div id="empty-state" class="empty-state" hidden>
+            <svg
+              class="empty-icon"
+              width="44"
+              height="44"
+              viewBox="0 0 44 44"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="6" y="8" width="32" height="28" rx="6" stroke="#93C5FD" stroke-width="2" fill="#EFF6FF" />
+              <path
+                d="M15 19H29M15 25H23"
+                stroke="#1E3A8A"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <h3 id="empty-title" class="empty-title">No tasks yet</h3>
+            <p id="empty-description" class="empty-description">
+              Create your first task above to start tracking your work.
+            </p>
+            <button type="button" id="empty-action-btn" class="btn btn-secondary">
+              Add First Task
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Non-intrusive Undo Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-message" class="toast-message"></span>
+      <button type="button" id="toast-undo-btn" class="toast-undo-btn">Undo</button>
+    </div>
+
+    <!-- Application Logic (Vanilla JavaScript) -->
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "TaskFlow",
+  "description": "A clean, responsive To-Do List web application for creating, editing, filtering, and tracking tasks with localStorage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
